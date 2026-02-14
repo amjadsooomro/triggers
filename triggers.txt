@@ -1,0 +1,58 @@
+
+
+CREATE TRIGGER computertable
+ON computer
+INSTEAD OF INSERT
+AS
+BEGIN
+    INSERT INTO computer (ProductName, Price, DiscountedPrice)
+    SELECT 
+        ProductName,
+        Price,
+        Price * 0.90  -- 10% discount applied
+    FROM inserted;
+END;
+
+INSERT INTO computer (ProductName, Price)
+VALUES ('Laptop', 1000);
+
+
+
+select * from computer
+-- Update price of Laptop
+CREATE TRIGGER trg_UpdateDiscount
+ON computer
+INSTEAD OF UPDATE
+AS
+BEGIN
+    UPDATE computer
+    SET Price = inserted.Price,
+        ProductName = inserted.ProductName,
+        DiscountedPrice = inserted.Price * 0.90
+    FROM computer, inserted
+    WHERE computer.ProductID = inserted.ProductID;
+END;
+
+
+CREATE TRIGGER trg_DeleteComputer
+ON computer
+AFTER DELETE
+AS
+BEGIN
+    -- Example: log deleted rows into same table or audit table
+    -- Yahan sirf demonstration ke liye ek message print kar rahe hain
+    PRINT 'A row has been deleted from computer table.';
+END;
+DELETE FROM computer where ProductID=3;
+
+
+
+UPDATE computer
+SET Price = 2000, ProductName = 'mouse'
+WHERE ProductID = 2;
+
+
+drop trigger trg_UpdateDiscount;
+
+select name 
+from sys.triggers
